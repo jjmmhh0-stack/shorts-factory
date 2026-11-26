@@ -6,8 +6,8 @@ def clean_str(val):
     return re.sub(r'[\r\n\t\x00-\x1f\x7f]', '', str(val)).strip()
 
 TITLE = clean_str(os.environ.get("SHORTS_TITLE", "10초 퀴즈 #Shorts"))
-QUESTION = clean_str(os.environ.get("SHORTS_QUESTION", "금세 vs 금새, 올바른 표현은?"))
-ANSWER = clean_str(os.environ.get("SHORTS_ANSWER", "금세 (금시에의 줄임말)"))
+QUESTION = clean_str(os.environ.get("SHORTS_QUESTION", "세상에서 가장 뜨거운 간식은?"))
+ANSWER = clean_str(os.environ.get("SHORTS_ANSWER", "핫도그 (더워서 핫 뜸)"))
 
 VOICE_KO = "ko-KR-SunHiNeural"
 
@@ -22,6 +22,8 @@ def get_duration(filename):
 
 def split_lines(text, max_chars=14, max_lines=3):
     clean = " ".join(clean_str(text).split())
+    if not clean:
+        return [""] * max_lines
     words, lines, current = clean.split(" "), [], ""
     for w in words:
         if len(current) + len(w) + 1 <= max_chars:
@@ -71,7 +73,14 @@ async def main():
     font_ko = next((p for p in font_candidates if os.path.exists(p)), "")
 
     q1, q2, q3 = split_lines(QUESTION, 13, 3)
-    a1, a2, a3 = split_lines(f"정답 : {ANSWER}", 14, 3)
+
+    if "(" in ANSWER:
+        main_part, sub_part = ANSWER.split("(", 1)
+        a1 = f"정답 : {clean_str(main_part)}"
+        sub_lines = split_lines(f"({clean_str(sub_part)}", 15, 2)
+        a2, a3 = sub_lines[0], sub_lines[1]
+    else:
+        a1, a2, a3 = split_lines(f"정답 : {ANSWER}", 14, 3)
 
     write_line("q1.txt", q1)
     write_line("q2.txt", q2)
@@ -96,7 +105,7 @@ async def main():
         f"drawtext=fontfile={font_ko}:text='재밌었다면 구독 & 좋아요 부탁드려요!':fontcolor=white:fontsize=42:x=(w-text_w)/2:y=1542"
     )
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "bg_card.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
-    print("한글 폰트 완벽 복구 완료: output.mp4", flush=True)
+    print("괄호 줄바꿈 고정 완료: output.mp4", flush=True)
 
 if __name__ == "__main__":
     asyncio.run(main())
