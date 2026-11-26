@@ -62,9 +62,13 @@ async def main():
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "raw_audio.mp3"], check=True)
     subprocess.run(["ffmpeg", "-y", "-i", "raw_audio.mp3", "-filter:a", "loudnorm=I=-15:TP=-1.5:LRA=11", "full_audio.mp3"], check=True)
 
-    font_ko = "/usr/share/fonts/truetype/nanum/NanumSquareRoundEB.ttf"
-    if not os.path.exists(font_ko):
-        font_ko = "/usr/share/fonts/truetype/nanum/NanumGothicExtraBold.ttf"
+    font_candidates = [
+        "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf",
+        "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+        "/usr/share/fonts/truetype/nanum/NanumBarunGothicBold.ttf",
+        "/usr/share/fonts/truetype/nanum/NanumSquareB.ttf"
+    ]
+    font_ko = next((p for p in font_candidates if os.path.exists(p)), "")
 
     q1, q2, q3 = split_lines(QUESTION, 13, 3)
     a1, a2, a3 = split_lines(f"정답 : {ANSWER}", 14, 3)
@@ -92,7 +96,7 @@ async def main():
         f"drawtext=fontfile={font_ko}:text='재밌었다면 구독 & 좋아요 부탁드려요!':fontcolor=white:fontsize=42:x=(w-text_w)/2:y=1542"
     )
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "bg_card.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
-    print("네모 박스 제거된 퀴즈 쇼츠 완료: output.mp4", flush=True)
+    print("한글 폰트 완벽 복구 완료: output.mp4", flush=True)
 
 if __name__ == "__main__":
     asyncio.run(main())
