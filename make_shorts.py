@@ -51,6 +51,7 @@ async def main():
     if not tts_ans:
         tts_ans = ANSWER
 
+    tts_ans = ANSWER.split("(")[0].strip()
     await generate_tts(QUESTION, VOICE_KO, "q_raw.mp3", "q.mp3", rate="+12%", end_pad=0.25)
     await generate_tts("삼, 이, 일.", VOICE_KO, "c_raw.mp3", "c.mp3", rate="+10%", end_pad=0.20)
     await generate_tts(f"정답은, {tts_ans} 입니다.", VOICE_KO, "a_raw.mp3", "a.mp3", rate="+12%", end_pad=0.35)
