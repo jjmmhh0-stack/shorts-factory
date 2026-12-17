@@ -81,7 +81,7 @@ async def main():
     t_ans = d_q + d_c
     total_dur = t_ans + d_a
 
-        # 4. 효과음 생성 (44100Hz 스테레오 통일 + 볼륨 및 타격감 보강)
+    # 4. 효과음 생성 (44100Hz 스테레오 통일 + 볼륨 및 타격감 보강)
     subprocess.run([
         "ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=950:duration=0.10:sample_rate=44100",
         "-af", "afade=t=out:st=0.02:d=0.08,volume=1.4", "-ac", "2", "tick.wav"
