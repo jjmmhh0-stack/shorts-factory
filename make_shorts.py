@@ -81,17 +81,17 @@ async def main():
     t_ans = d_q + d_c
     total_dur = t_ans + d_a
 
-    # 4. 효과음 생성 (44100Hz 스테레오 통일)
+        # 4. 효과음 생성 (44100Hz 스테레오 통일 + 볼륨 및 타격감 보강)
     subprocess.run([
-        "ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=950:duration=0.06:sample_rate=44100",
-        "-af", "afade=t=out:st=0.01:d=0.05,volume=0.35", "-ac", "2", "tick.wav"
+        "ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=950:duration=0.10:sample_rate=44100",
+        "-af", "afade=t=out:st=0.02:d=0.08,volume=1.4", "-ac", "2", "tick.wav"
     ], check=True)
 
     subprocess.run([
         "ffmpeg", "-y",
-        "-f", "lavfi", "-i", "sine=frequency=1046.5:duration=0.18:sample_rate=44100",
-        "-f", "lavfi", "-i", "sine=frequency=1318.5:duration=0.35:sample_rate=44100",
-        "-filter_complex", "[0:a]afade=t=out:st=0.05:d=0.13[a1];[1:a]afade=t=out:st=0.05:d=0.30[a2];[a1][a2]concat=n=2:v=0:a=1,volume=0.4[out]",
+        "-f", "lavfi", "-i", "sine=frequency=1046.5:duration=0.20:sample_rate=44100",
+        "-f", "lavfi", "-i", "sine=frequency=1318.5:duration=0.40:sample_rate=44100",
+        "-filter_complex", "[0:a]afade=t=out:st=0.05:d=0.15[a1];[1:a]afade=t=out:st=0.05:d=0.35[a2];[a1][a2]concat=n=2:v=0:a=1,volume=1.8[out]",
         "-map", "[out]", "-ac", "2", "ding.wav"
     ], check=True)
 
@@ -102,19 +102,19 @@ async def main():
         "-map", "[voice]", "voice_only.wav"
     ], check=True)
 
-    # 효과음 믹싱 (호환성 높은 amix 표준 문법 사용 + 볼륨 보정)
+    # 효과음 믹싱 (호환성 높은 amix 표준 문법 사용 + 볼륨 밸런스 보정)
     t1 = int(d_q * 1000)
     t2 = int((d_q + (d_c / 3)) * 1000)
     t3 = int((d_q + (d_c * 2 / 3)) * 1000)
     ta = int(t_ans * 1000)
 
     audio_filter = (
-        f"[0:a]volume=1.5[v0];"
+        f"[0:a]volume=1.2[v0];"
         f"[1:a]adelay={t1}|{t1}[s1];"
         f"[1:a]adelay={t2}|{t2}[s2];"
         f"[1:a]adelay={t3}|{t3}[s3];"
         f"[2:a]adelay={ta}|{ta}[sa];"
-        f"[v0][s1][s2][s3][sa]amix=inputs=5:duration=first:dropout_transition=0,volume=4.0,alimiter=limit=0.95[out]"
+        f"[v0][s1][s2][s3][sa]amix=inputs=5:duration=first:dropout_transition=0,volume=3.0,alimiter=limit=0.95[out]"
     )
     subprocess.run([
         "ffmpeg", "-y", "-i", "voice_only.wav", "-i", "tick.wav", "-i", "ding.wav",
